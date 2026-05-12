@@ -1,26 +1,399 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* -----------------------------------------------------
+   Design tokens
+   ---------------------------------------------------- */
+@theme {
+  /* Surface palette — richer navy blues (less black) */
+  --color-night-950: #06122d;
+  --color-night-900: #0a1736;
+  --color-night-800: #102046;
+  --color-night-700: #182a55;
+  --color-night-600: #213365;
+
+  /* Accents */
+  --color-cyan-electric: #38bdf8;
+  --color-cyan-soft: #67e8f9;
+  --color-cyan-deep: #0ea5e9;
+  --color-action: #4f46e5;
+  --color-action-hover: #6366f1;
+  --color-action-soft: rgba(79, 70, 229, 0.18);
+
+  /* Text — dynamic via runtime CSS vars (see :root) */
+  --color-ink-50: var(--text-strong);
+  --color-ink-200: var(--text-body);
+  --color-ink-300: var(--text-muted);
+  --color-ink-400: var(--text-faint);
+
+  /* Fonts */
+  --font-display: var(--font-montserrat), "Montserrat", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-sans: var(--font-montserrat), "Montserrat", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace,
+    SFMono-Regular, Menlo, monospace;
+
+  /* Shadows */
+  --shadow-glow-cyan: 0 0 0 1px rgba(56, 189, 248, 0.18),
+    0 18px 60px -20px rgba(56, 189, 248, 0.55);
+  --shadow-glow-indigo: 0 18px 50px -18px rgba(79, 70, 229, 0.75);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* -----------------------------------------------------
+   Runtime theme variables — dark (default).
+   Bluer navy, off-white instead of pure white.
+   The <html> element always has data-theme set (default "dark"
+   from layout + theme-script overrides on the client).
+   ---------------------------------------------------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-base: #06122d;
+  --bg-elev: #0a1736;
+
+  --text-strong: #eef2fb; /* off-white, not pure */
+  --text-body: #c4cfe3;
+  --text-muted: #8b97b3;
+  --text-faint: #5f6a86;
+
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.22);
+  --divider: rgba(255, 255, 255, 0.08);
+
+  --glass-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  --glass-bg-strong: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
+  --glass-border: rgba(148, 163, 184, 0.16);
+
+  --input-bg: rgba(255, 255, 255, 0.04);
+  --input-bg-focus: rgba(255, 255, 255, 0.06);
+  --input-border: rgba(255, 255, 255, 0.1);
+
+  /* Background gradient blooms */
+  --bloom-cyan: rgba(56, 189, 248, 0.22);
+  --bloom-indigo: rgba(79, 70, 229, 0.28);
+  --bloom-deep: rgba(14, 165, 233, 0.16);
+
+  /* Grid overlay */
+  --grid-color: rgba(148, 163, 184, 0.07);
+
+  /* Network colors */
+  --net-line-from: rgba(56, 189, 248, 0.55);
+  --net-line-to: rgba(129, 140, 248, 0.22);
+  --net-line-dashed: #67e8f9;
+  --net-node: #67e8f9;
+  --net-node-core: #ffffff;
+  --net-shape: rgba(167, 196, 235, 0.42);
+  --net-shape-strong: rgba(56, 189, 248, 0.55);
+
+  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
+    0 24px 60px -32px rgba(2, 6, 23, 0.8);
+
+  --vignette-edge: rgba(6, 18, 45, 0.55);
+
+  /* Network SVG opacity */
+  --net-svg-opacity: 0.52;
+
+  --background: var(--bg-base);
+  --foreground: var(--text-strong);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* -----------------------------------------------------
+   Runtime theme variables — light
+   NOT pure white. Off-white to reduce eye strain.
+   ---------------------------------------------------- */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #e9eef7;
+  --bg-elev: #eef3fb;
+
+  --text-strong: #0a1530;
+  --text-body: #2b3a5c;
+  --text-muted: #4d5d80;
+  --text-faint: #7886a3;
+
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --divider: rgba(15, 23, 42, 0.1);
+
+  --glass-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
+  --glass-bg-strong: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.78) 100%
+  );
+  --glass-border: rgba(15, 23, 42, 0.12);
+
+  --input-bg: rgba(255, 255, 255, 0.88);
+  --input-bg-focus: #ffffff;
+  --input-border: rgba(15, 23, 42, 0.14);
+
+  --bloom-cyan: rgba(14, 165, 233, 0.18);
+  --bloom-indigo: rgba(79, 70, 229, 0.12);
+  --bloom-deep: rgba(14, 165, 233, 0.12);
+
+  --grid-color: rgba(15, 23, 42, 0.055);
+
+  /* Network: subtle lines, small dim nodes — stays in background */
+  --net-line-from: rgba(30, 64, 175, 0.22);
+  --net-line-to: rgba(79, 70, 229, 0.1);
+  --net-line-dashed: rgba(2, 132, 199, 0.5);
+  --net-node: rgba(30, 64, 175, 0.35);
+  --net-node-core: #1e3a8a;
+  --net-shape: rgba(30, 64, 175, 0.2);
+  --net-shape-strong: rgba(2, 132, 199, 0.38);
+
+  /* Network SVG opacity lower so it doesn't compete with content */
+  --net-svg-opacity: 0.38;
+
+  /* Override Tailwind accent colors so they stay readable on light bg */
+  --color-cyan-electric: #0284c7;
+  --color-cyan-soft: #0369a1;
+  --color-cyan-deep: #075985;
+
+  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.6) inset,
+    0 18px 40px -28px rgba(15, 23, 42, 0.25);
+
+  --vignette-edge: rgba(233, 238, 247, 0.7);
+
+  --background: var(--bg-base);
+  --foreground: var(--text-strong);
+}
+
+/* Light-mode overrides for gradient text — dark enough to read on off-white bg */
+html[data-theme="light"] .text-gradient-cyan {
+  background: linear-gradient(95deg, #0a1530 0%, #1d4ed8 50%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme="light"] .text-gradient-action {
+  background: linear-gradient(95deg, #1e1b4b 0%, #4338ca 55%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* -----------------------------------------------------
+   Base
+   ---------------------------------------------------- */
+html {
+  background: var(--bg-base);
+  color: var(--text-strong);
+  transition: background-color 320ms ease;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background: transparent;
+  color: var(--text-strong);
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.35);
+  color: #f8fafc;
+}
+
+/* -----------------------------------------------------
+   Background overlays / utilities
+   ---------------------------------------------------- */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+}
+
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--shadow-card);
+}
+
+.glass-strong {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+
+/* Gradient text used for accents */
+.text-gradient-cyan {
+  background: linear-gradient(95deg, var(--text-strong) 0%, #67e8f9 45%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-action {
+  background: linear-gradient(95deg, #a5b4fc 0%, #818cf8 50%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Theme-aware semantic helpers */
+.surface-input {
+  background: var(--input-bg);
+  border-color: var(--input-border);
+}
+.surface-input:focus,
+.surface-input:focus-visible {
+  background: var(--input-bg-focus);
+}
+
+.divider-subtle {
+  background-color: var(--divider);
+}
+
+/* -----------------------------------------------------
+   Animations
+   ---------------------------------------------------- */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee { animation: marquee 38s linear infinite; }
+
+@keyframes status-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.35); }
+}
+.animate-status { animation: status-pulse 2.4s ease-in-out infinite; }
+
+@keyframes orbit-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes orbit-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+.animate-orbit { animation: orbit-slow 28s linear infinite; }
+.animate-orbit-reverse { animation: orbit-reverse 44s linear infinite; }
+
+@keyframes dash-flow {
+  to { stroke-dashoffset: -240; }
+}
+.animate-dash { animation: dash-flow 12s linear infinite; }
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float { animation: float-y 7s ease-in-out infinite; }
+
+/* Node pulse for SVG circles */
+@keyframes node-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.6); opacity: 1; }
+}
+.animate-node {
+  animation: node-pulse 4.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Drifting geometric shapes — different paths so they look organic */
+@keyframes drift-a {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50%  { transform: translate3d(40px, -60px, 0) rotate(180deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(360deg); }
+}
+@keyframes drift-b {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50%  { transform: translate3d(-50px, 40px, 0) rotate(-120deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(-240deg); }
+}
+@keyframes drift-c {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  33%  { transform: translate3d(30px, 50px, 0) rotate(80deg); }
+  66%  { transform: translate3d(-30px, 30px, 0) rotate(160deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(240deg); }
+}
+@keyframes drift-d {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate3d(60px, -40px, 0) rotate(180deg) scale(1.15); }
+  100% { transform: translate3d(0, 0, 0) rotate(360deg) scale(1); }
+}
+@keyframes drift-e {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25%  { transform: translate3d(-40px, -30px, 0) rotate(60deg); }
+  75%  { transform: translate3d(40px, 30px, 0) rotate(220deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(360deg); }
+}
+
+.drift-a { animation: drift-a 32s ease-in-out infinite; }
+.drift-b { animation: drift-b 44s ease-in-out infinite; }
+.drift-c { animation: drift-c 52s ease-in-out infinite; }
+.drift-d { animation: drift-d 38s ease-in-out infinite; }
+.drift-e { animation: drift-e 60s ease-in-out infinite; }
+
+/* Slow node travel (translate over long distances) */
+@keyframes wander-x {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(35px); }
+}
+@keyframes wander-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-28px); }
+}
+
+/* Travelling border animation for buttons */
+@property --btn-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes btn-border-spin {
+  to { --btn-angle: 360deg; }
+}
+.btn-border-spin {
+  background: conic-gradient(
+    from var(--btn-angle),
+    transparent 0%,
+    transparent 91%,
+    #67e8f9 94%,
+    #ffffff 96%,
+    #818cf8 98%,
+    transparent 100%
+  );
+  animation: btn-border-spin 2.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-status,
+  .animate-orbit,
+  .animate-orbit-reverse,
+  .animate-dash,
+  .animate-float,
+  .animate-node,
+  .drift-a,
+  .drift-b,
+  .drift-c,
+  .drift-d,
+  .drift-e {
+    animation: none !important;
+  }
 }
